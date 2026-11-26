@@ -57,7 +57,7 @@ const AdminDashboard: React.FC = () => {
   const [deletingProducer, setDeletingProducer] = useState<Producer | null>(null);
   const [form, setForm] = useState<ProducerFormData>(emptyForm);
   const navigate = useNavigate();
-  const { authenticated, loading: authLoading, signOut } = useAuth();
+  const { authenticated, loading: authLoading, signOut, canManage, username, role } = useAuth();
 
   useEffect(() => {
     if (authLoading) return;
@@ -72,7 +72,8 @@ const AdminDashboard: React.FC = () => {
     try {
       setLoading(true);
       const data = await getProducers();
-      setProducers(data);
+      // Maintainer sees every producer; regular admins only the ones they created
+      setProducers(data.filter(canManage));
     } catch (err) {
       setError("Nu s-au putut încărca producătorii");
     } finally {
@@ -181,6 +182,11 @@ const AdminDashboard: React.FC = () => {
           <Typography variant="h6" sx={{ flexGrow: 1 }}>
             🍉 Tablou de bord Admin
           </Typography>
+          {username && (
+            <Typography variant="body2" sx={{ mr: 2 }}>
+              {username} ({role === "maintainer" ? "Mentenant" : "Administrator"})
+            </Typography>
+          )}
           <Button color="inherit" startIcon={<LogoutIcon />} onClick={handleLogout}>
             Deconectare
           </Button>
@@ -204,6 +210,7 @@ const AdminDashboard: React.FC = () => {
             onMapClick={handleMapClick}
             onMarkerEdit={(producer) => { setSelectedProducer(producer); openEditDialog(producer); }}
             onMarkerDelete={(producer) => { setSelectedProducer(producer); openDeleteDialog(producer); }}
+            canManage={canManage}
           />
         </Paper>
 
@@ -237,12 +244,20 @@ const AdminDashboard: React.FC = () => {
                   <TableCell>{producer.longitude}</TableCell>
                   <TableCell>{new Date(producer.created_at).toLocaleDateString()}</TableCell>
                   <TableCell align="center">
-                    <IconButton color="primary" onClick={() => openEditDialog(producer)}>
-                      <EditIcon />
-                    </IconButton>
-                    <IconButton color="error" onClick={() => openDeleteDialog(producer)}>
-                      <DeleteIcon />
-                    </IconButton>
+                    {canManage(producer) ? (
+                      <>
+                        <IconButton color="primary" onClick={() => openEditDialog(producer)}>
+                          <EditIcon />
+                        </IconButton>
+                        <IconButton color="error" onClick={() => openDeleteDialog(producer)}>
+                          <DeleteIcon />
+                        </IconButton>
+                      </>
+                    ) : (
+                      <Typography variant="caption" color="textSecondary">
+                        Alt administrator
+                      </Typography>
+                    )}
                   </TableCell>
                 </TableRow>
               ))}

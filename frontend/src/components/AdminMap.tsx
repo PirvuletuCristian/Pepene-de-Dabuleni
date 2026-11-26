@@ -66,6 +66,7 @@ interface AdminMapProps {
   onMapClick: (lat: number, lng: number) => void;
   onMarkerEdit: (producer: Producer) => void;
   onMarkerDelete: (producer: Producer) => void;
+  canManage: (producer: Producer) => boolean;
 }
 
 const AdminMap: React.FC<AdminMapProps> = ({
@@ -74,6 +75,7 @@ const AdminMap: React.FC<AdminMapProps> = ({
   onMapClick,
   onMarkerEdit,
   onMarkerDelete,
+  canManage,
 }) => {
   const defaultCenter: [number, number] = [45.7494, 21.2272];
   const markerRefs = useRef<{ [key: number]: L.Marker }>({});
@@ -103,6 +105,7 @@ const AdminMap: React.FC<AdminMapProps> = ({
             <div style={{ minWidth: "180px" }}>
               <strong style={{ fontSize: "15px" }}>{producer.name}</strong>
               <p style={{ margin: "4px 0 8px 0", color: "#555" }}>{producer.product}</p>
+              {canManage(producer) ? (
               <div style={{ display: "flex", gap: "8px" }}>
                 <button
                   onClick={() => onMarkerEdit(producer)}
@@ -133,6 +136,11 @@ const AdminMap: React.FC<AdminMapProps> = ({
                   Ștergere
                 </button>
               </div>
+              ) : (
+                <p style={{ margin: 0, fontSize: "12px", color: "#888" }}>
+                  Adăugat de alt administrator
+                </p>
+              )}
             </div>
           </Popup>
         </Marker>

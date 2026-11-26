@@ -7,6 +7,7 @@ declare module "express-session" {
     interface SessionData {
         userId: number;
         username: string;
+        role: "maintainer" | "admin";
     }
 }
 
@@ -20,7 +21,7 @@ export const login = async (req: Request, res: Response, next: NextFunction) => 
 
     try {
         const result = await pool.query(
-            "SELECT id, username, password_hash FROM admin_users WHERE username = $1",
+            "SELECT id, username, password_hash, role FROM admin_users WHERE username = $1",
             [username]
         );
 
@@ -39,9 +40,10 @@ export const login = async (req: Request, res: Response, next: NextFunction) => 
 
         req.session.userId = user.id;
         req.session.username = user.username;
+        req.session.role = user.role;
 
-        logger.info(`Admin logged in: ${user.username}`);
-        res.json({ message: "Login successful", username: user.username });
+        logger.info(`Admin logged in: ${user.username} (${user.role})`);
+        res.json({ message: "Login successful", userId: user.id, username: user.username, role: user.role });
     } catch (err) {
         logger.error("Login error:", err);
         next(err);
@@ -64,7 +66,12 @@ export const logout = async (req: Request, res: Response) => {
 
 export const checkSession = async (req: Request, res: Response) => {
     if (req.session.userId) {
-        res.json({ authenticated: true, username: req.session.username });
+        res.json({
+            authenticated: true,
+            userId: req.session.userId,
+            username: req.session.username,
+            role: req.session.role ?? "admin",
+        });
     } else {
         res.json({ authenticated: false });
     }

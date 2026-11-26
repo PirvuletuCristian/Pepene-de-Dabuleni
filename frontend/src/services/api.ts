@@ -9,7 +9,10 @@ export interface Producer {
   latitude: number;
   longitude: number;
   created_at: string;
+  created_by: number | null;
 }
+
+export type AdminRole = "maintainer" | "admin";
 
 const apiClient = axios.create({
   baseURL: API_BASE_URL,
@@ -24,12 +27,12 @@ export const getProducers = async (): Promise<Producer[]> => {
   return response.data;
 };
 
-export const createProducer = async (producer: Omit<Producer, "id" | "created_at">) => {
+export const createProducer = async (producer: Omit<Producer, "id" | "created_at" | "created_by">) => {
   const response = await apiClient.post("/producers", producer);
   return response.data;
 };
 
-export const updateProducer = async (id: number, producer: Omit<Producer, "id" | "created_at">) => {
+export const updateProducer = async (id: number, producer: Omit<Producer, "id" | "created_at" | "created_by">) => {
   const response = await apiClient.put(`/producers/${id}`, producer);
   return response.data;
 };

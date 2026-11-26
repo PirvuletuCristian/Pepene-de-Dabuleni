@@ -151,16 +151,19 @@ const SearchBar: React.FC<SearchBarProps> = ({
       </Button>
 
       <Box className={`search-bar-container ${isExpanded ? "expanded" : "collapsed"}`}>
-        <div className="search-input-group">
+        <div className="search-input-group align-bottom">
+          <div className="radius-field">
+          <label htmlFor="radius-input" className="radius-label">Rază (km)</label>
           <TextField
+            id="radius-input"
             value={radius}
             onChange={(e) => setRadius(e.target.value)}
             type="number"
             variant="outlined"
-            label="Rază (km)"
-            slotProps={{ inputLabel: { shrink: true }, input: { inputProps: { min: 1 } } }}
+            slotProps={{ input: { inputProps: { min: 1 } } }}
             sx={{ width: "130px", flexShrink: 0, "& .MuiOutlinedInput-root": { borderRadius: "8px", backgroundColor: "white" } }}
           />
+          </div>
           <Button
             variant="contained"
             onClick={handleUseMyLocation}
